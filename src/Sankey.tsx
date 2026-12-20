@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { sankey, sankeyLinkHorizontal, type SankeyLink, type SankeyNode } from 'd3-sankey'
 import { db, type Status } from './db.ts'
+import { matches, type Filters } from './filters.ts'
 
 const W = 900
 const H = 420
@@ -35,10 +36,12 @@ function buildLinks(counts: Record<Status, number>): L[] {
   ].filter((l) => l.value > 0)
 }
 
-export function Sankey() {
-  const apps = useLiveQuery(() => db.apps.toArray())
-  if (!apps) return null
-  if (!apps.length) return <p className="empty">Add some applications to see the funnel.</p>
+export function Sankey({ filters }: { filters: Filters }) {
+  const all = useLiveQuery(() => db.apps.toArray())
+  if (!all) return null
+  if (!all.length) return <p className="empty">Add some applications to see the funnel.</p>
+  const apps = all.filter((a) => matches(a, filters))
+  if (!apps.length) return <p className="empty">No applications match these filters.</p>
 
   const counts = { Applied: 0, 'Exam Given': 0, Interview: 0, Rejected: 0, Ghosted: 0 }
   for (const a of apps) counts[a.status]++

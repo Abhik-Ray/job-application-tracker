@@ -1,14 +1,17 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, STATUSES, type Application, type Status } from './db.ts'
+import { matches, type Filters } from './filters.ts'
 
 const statusClass = (s: string) => 'status-' + s.toLowerCase().replace(' ', '-')
 
-export function AppTable({ onEdit }: { onEdit: (a: Application) => void }) {
-  const apps = useLiveQuery(() => db.apps.orderBy('dateApplied').reverse().toArray())
+export function AppTable({ filters, onEdit }: { filters: Filters; onEdit: (a: Application) => void }) {
+  const all = useLiveQuery(() => db.apps.orderBy('dateApplied').reverse().toArray())
 
-  if (!apps) return null
-  if (!apps.length) return <p className="empty">No applications yet. Add your first one!</p>
+  if (!all) return null
+  if (!all.length) return <p className="empty">No applications yet. Add your first one!</p>
+  const apps = all.filter((a) => matches(a, filters))
+  if (!apps.length) return <p className="empty">No applications match these filters.</p>
 
   return (
     <table>

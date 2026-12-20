@@ -2,7 +2,9 @@ import { app, BrowserWindow, shell } from 'electron'
 import path from 'node:path'
 
 function createWindow() {
-  const win = new BrowserWindow({ width: 1200, height: 800, autoHideMenuBar: true })
+  // public/ is copied into dist/ on build
+  const icon = path.join(import.meta.dirname, process.env.VITE_DEV_SERVER_URL ? '../public/icon.png' : '../dist/icon.png')
+  const win = new BrowserWindow({ width: 1200, height: 800, autoHideMenuBar: true, icon })
   // Job links open in the system browser, never inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url)

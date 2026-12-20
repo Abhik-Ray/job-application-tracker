@@ -4,6 +4,8 @@ import { ghostStale, type Application } from './db.ts'
 import { AppTable } from './AppTable.tsx'
 import { AppForm } from './AppForm.tsx'
 import { Sankey } from './Sankey.tsx'
+import { FilterBar } from './FilterBar.tsx'
+import { NO_FILTERS } from './filters.ts'
 import './App.css'
 
 // Module scope so StrictMode's double effect doesn't run it twice.
@@ -15,6 +17,7 @@ function App() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('Table')
   const [editing, setEditing] = useState<Application | 'new' | null>(null)
   const [toast, setToast] = useState('')
+  const [filters, setFilters] = useState(NO_FILTERS)
 
   useEffect(() => {
     ghosted.then((n) => n && setToast(`${n} application${n > 1 ? 's' : ''} older than 4 weeks marked Ghosted`))
@@ -29,7 +32,10 @@ function App() {
   return (
     <main>
       <header>
-        <h1>Job Tracker</h1>
+        <h1>
+          <img src="./favicon.svg" alt="" width={28} height={28} />
+          Job Tracker
+        </h1>
         <nav>
           {VIEWS.map((v) => (
             <button key={v} className="tab" onClick={() => setView(v)} aria-current={view === v}>
@@ -43,6 +49,8 @@ function App() {
         </motion.button>
       </header>
 
+      <FilterBar value={filters} onChange={setFilters} />
+
       <AnimatePresence mode="wait">
         <motion.section
           key={view}
@@ -51,7 +59,7 @@ function App() {
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.15 }}
         >
-          {view === 'Table' ? <AppTable onEdit={setEditing} /> : <Sankey />}
+          {view === 'Table' ? <AppTable filters={filters} onEdit={setEditing} /> : <Sankey filters={filters} />}
         </motion.section>
       </AnimatePresence>
 
