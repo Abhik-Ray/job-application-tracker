@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { newEntries, parseBackup } from './backup.ts'
+import { newEntries, parseBackup, toJson } from './backup.ts'
 
 const row = {
   company: 'Acme',
@@ -14,6 +14,7 @@ const row = {
 
 test('parseBackup keeps the fields and drops the old id', () => {
   assert.deepEqual(parseBackup(JSON.stringify([{ id: 7, ...row }])), [row])
+  assert.deepEqual(JSON.parse(toJson([{ id: 7, ...row } as typeof row])), [row])
 })
 
 test('parseBackup rejects bad files', () => {

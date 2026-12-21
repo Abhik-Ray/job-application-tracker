@@ -1,6 +1,11 @@
 import { db, STATUSES, type Application, type Status } from './db.ts'
 
-type NewApplication = Omit<Application, 'id'>
+export type NewApplication = Omit<Application, 'id'>
+
+const FIELDS = ['company', 'title', 'jobTypes', 'locations', 'status', 'dateApplied', 'url']
+
+/** Listing the fields leaves out the id, which only means something inside one database. */
+export const toJson = (apps: NewApplication[]) => JSON.stringify(apps, FIELDS, 2)
 
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 
@@ -33,7 +38,7 @@ export function newEntries(incoming: NewApplication[], existing: NewApplication[
 }
 
 export async function exportBackup() {
-  const json = JSON.stringify(await db.apps.toArray(), null, 2)
+  const json = toJson(await db.apps.toArray())
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
   a.download = `job-applications-${new Date().toLocaleDateString('en-CA')}.json`

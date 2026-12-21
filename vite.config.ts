@@ -9,6 +9,6 @@ export default defineConfig({
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
-    electron({ main: { entry: 'electron/main.ts' } }),
+    electron({ main: { entry: 'electron/main.ts' }, preload: { input: 'electron/preload.ts' } }),
   ],
 })

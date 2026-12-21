@@ -1,10 +1,11 @@
 import { app, BrowserWindow, shell } from 'electron'
 import path from 'node:path'
+import './dataFile.ts'
 
 function createWindow() {
   // public/ is copied into dist/ on build
   const icon = path.join(import.meta.dirname, process.env.VITE_DEV_SERVER_URL ? '../public/icon.png' : '../dist/icon.png')
-  const win = new BrowserWindow({ width: 1200, height: 800, autoHideMenuBar: true, icon })
+  const win = new BrowserWindow({ width: 1200, height: 800, autoHideMenuBar: true, icon, webPreferences: { preload: path.join(import.meta.dirname, 'preload.mjs') } })
   // Job links open in the system browser, never inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url)

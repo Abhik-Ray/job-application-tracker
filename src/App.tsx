@@ -5,12 +5,13 @@ import { AppTable } from './AppTable.tsx'
 import { AppForm } from './AppForm.tsx'
 import { Sankey } from './Sankey.tsx'
 import { exportBackup, importBackup } from './backup.ts'
+import { autosave, loadDataFile } from './sync.ts'
 import { FilterBar } from './FilterBar.tsx'
 import { NO_FILTERS } from './filters.ts'
 import './App.css'
 
 // Module scope so StrictMode's double effect doesn't run it twice.
-const ghosted = ghostStale()
+const started = loadDataFile().then(ghostStale)
 
 const VIEWS = ['Table', 'Graph'] as const
 
@@ -18,6 +19,8 @@ function App() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('Table')
   const [editing, setEditing] = useState<Application | 'new' | null>(null)
   const [toast, setToast] = useState('')
+  const [ready, setReady] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [filters, setFilters] = useState(NO_FILTERS)
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -28,14 +31,34 @@ function App() {
     )
 
   useEffect(() => {
-    ghosted.then((n) => n && setToast(`${n} application${n > 1 ? 's' : ''} older than 4 weeks marked Ghosted`))
+    started.then(
+      (n) => {
+        setReady(true)
+        if (n) setToast(`${n} application${n > 1 ? 's' : ''} older than 4 weeks marked Ghosted`)
+      },
+      (e: Error) => setLoadError(e.message),
+    )
   }, [])
+
+  useEffect(() => {
+    if (ready) return autosave((e) => setToast(`Couldn't save to the data file; will retry on the next change. ${e.message}`))
+  }, [ready])
 
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(''), 5000)
     return () => clearTimeout(t)
   }, [toast])
+
+  if (loadError)
+    return (
+      <main role="alert">
+        <h1>Couldn't open your applications</h1>
+        <p>{loadError}</p>
+        <p>Nothing has been changed.</p>
+      </main>
+    )
+  if (!ready) return null
 
   return (
     <main>
