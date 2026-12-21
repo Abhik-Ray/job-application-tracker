@@ -14,5 +14,13 @@ function createWindow() {
   else win.loadFile(path.join(import.meta.dirname, '../dist/index.html'))
 }
 
-app.whenReady().then(createWindow)
+// Two instances on one data folder can break IndexedDB, so a second launch focuses the first.
+if (app.requestSingleInstanceLock()) {
+  app.on('second-instance', () => {
+    const [win] = BrowserWindow.getAllWindows()
+    if (win?.isMinimized()) win.restore()
+    win?.focus()
+  })
+  app.whenReady().then(createWindow)
+} else app.quit()
 app.on('window-all-closed', () => app.quit())

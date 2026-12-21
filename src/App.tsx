@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ghostStale, type Application } from './db.ts'
 import { AppTable } from './AppTable.tsx'
 import { AppForm } from './AppForm.tsx'
 import { Sankey } from './Sankey.tsx'
+import { exportBackup, importBackup } from './backup.ts'
 import { FilterBar } from './FilterBar.tsx'
 import { NO_FILTERS } from './filters.ts'
 import './App.css'
@@ -18,6 +19,13 @@ function App() {
   const [editing, setEditing] = useState<Application | 'new' | null>(null)
   const [toast, setToast] = useState('')
   const [filters, setFilters] = useState(NO_FILTERS)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  const onImport = (file: File) =>
+    importBackup(file).then(
+      ({ added, skipped }) => setToast(`Imported ${added}` + (skipped ? `, skipped ${skipped} already saved` : '')),
+      (e: Error) => setToast(`Nothing imported: ${e.message}`),
+    )
 
   useEffect(() => {
     ghosted.then((n) => n && setToast(`${n} application${n > 1 ? 's' : ''} older than 4 weeks marked Ghosted`))
@@ -44,6 +52,19 @@ function App() {
             </button>
           ))}
         </nav>
+        <button onClick={() => exportBackup().catch((e: Error) => setToast(`Export failed: ${e.message}`))}>Export</button>
+        <button onClick={() => fileInput.current?.click()}>Import</button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".json"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) onImport(file)
+            e.target.value = '' // so the same file can be picked again
+          }}
+        />
         <motion.button className="primary" onClick={() => setEditing('new')} whileTap={{ scale: 0.95 }}>
           + Add application
         </motion.button>

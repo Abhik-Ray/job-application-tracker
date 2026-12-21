@@ -1,7 +1,7 @@
 {
   "name": "job-application-tracker",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test \"src/**/*.test.ts\"",
-    "icon": "electron scripts/render-icon.mjs public/favicon.svg public/icon.png"
+    "icon": "electron scripts/render-icon.mjs public/favicon.svg public/icon.png",
+    "package": "pnpm build && electron-builder --win"
   },
   "dependencies": {
     "d3-sankey": "^0.12.3",
@@ -31,6 +32,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
@@ -40,5 +42,19 @@
     "vite": "^8.4.3",
     "vite-plugin-electron": "^1.2.0"
   },
-  "main": "dist-electron/main.js"
+  "main": "dist-electron/main.js",
+  "build": {
+    "appId": "com.jobtracker.app",
+    "productName": "Job Tracker",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist",
+      "dist-electron",
+      "!node_modules"
+    ],
+    "icon": "public/icon.png",
+    "npmRebuild": false
+  }
 }
