@@ -1,4 +1,4 @@
-import { app, ipcMain } from 'electron'
+import { app, ipcMain, shell } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -14,6 +14,15 @@ function read() {
     throw e
   }
 }
+
+ipcMain.handle('app:info', () => ({
+  version: app.getVersion(),
+  electron: process.versions.electron,
+  chrome: process.versions.chrome,
+  dataFile: file,
+}))
+
+ipcMain.handle('app:showDataFile', () => (fs.existsSync(file) ? shell.showItemInFolder(file) : shell.openPath(path.dirname(file))))
 
 ipcMain.handle('data:load', () => ({ path: file, json: read() }))
 

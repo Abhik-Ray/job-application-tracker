@@ -35,8 +35,8 @@ export function FilterBar({ value, onChange }: { value: Filters; onChange: (f: F
     <div className="filter-bar">
       <input
         type="search"
-        placeholder="Search company or title…"
-        aria-label="Search company or title"
+        placeholder="Search company, title or notes…"
+        aria-label="Search company, title or notes"
         value={value.q}
         onChange={(e) => onChange({ ...value, q: e.target.value })}
       />

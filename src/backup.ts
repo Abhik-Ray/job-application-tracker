@@ -2,7 +2,7 @@ import { db, STATUSES, type Application, type Status } from './db.ts'
 
 export type NewApplication = Omit<Application, 'id'>
 
-const FIELDS = ['company', 'title', 'jobTypes', 'locations', 'status', 'dateApplied', 'url']
+const FIELDS = ['company', 'title', 'jobTypes', 'locations', 'status', 'dateApplied', 'url', 'notes']
 
 /** Listing the fields leaves out the id, which only means something inside one database. */
 export const toJson = (apps: NewApplication[]) => JSON.stringify(apps, FIELDS, 2)
@@ -21,11 +21,12 @@ export function parseBackup(json: string): NewApplication[] {
       !isStrings(r.locations) ||
       !STATUSES.includes(r.status as Status) ||
       !/^\d{4,6}-\d\d-\d\d$/.test(r.dateApplied) ||
-      (r.url !== undefined && typeof r.url !== 'string')
+      (r.url !== undefined && typeof r.url !== 'string') ||
+      (r.notes !== undefined && typeof r.notes !== 'string')
     )
       throw new Error(`entry ${i + 1} is invalid`)
-    const { company, title, jobTypes, locations, status, dateApplied, url } = r as Application
-    return { company, title, jobTypes, locations, status, dateApplied, url }
+    const { company, title, jobTypes, locations, status, dateApplied, url, notes } = r as Application
+    return { company, title, jobTypes, locations, status, dateApplied, url, notes }
   })
 }
 

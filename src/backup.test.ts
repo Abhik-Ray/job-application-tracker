@@ -10,6 +10,7 @@ const row = {
   status: 'Applied' as const,
   dateApplied: '2026-12-01',
   url: 'https://example.com',
+  notes: 'Recruiter: Sam\nFollow up Friday',
 }
 
 test('parseBackup keeps the fields and drops the old id', () => {

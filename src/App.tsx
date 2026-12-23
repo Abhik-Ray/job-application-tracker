@@ -6,6 +6,8 @@ import { AppForm } from './AppForm.tsx'
 import { Sankey } from './Sankey.tsx'
 import { exportBackup, importBackup } from './backup.ts'
 import { autosave, loadDataFile } from './sync.ts'
+import { Settings } from './Settings.tsx'
+import { autoUpdateOn } from './desktop.ts'
 import { FilterBar } from './FilterBar.tsx'
 import { NO_FILTERS } from './filters.ts'
 import './App.css'
@@ -13,7 +15,7 @@ import './App.css'
 // Module scope so StrictMode's double effect doesn't run it twice.
 const started = loadDataFile().then(ghostStale)
 
-const VIEWS = ['Table', 'Graph'] as const
+const VIEWS = ['Table', 'Graph', 'Settings'] as const
 
 function App() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('Table')
@@ -42,6 +44,15 @@ function App() {
 
   useEffect(() => {
     if (ready) return autosave((e) => setToast(`Couldn't save to the data file; will retry on the next change. ${e.message}`))
+  }, [ready])
+
+  useEffect(() => {
+    const updates = window.desktop?.updates
+    if (!ready || !updates) return
+    if (autoUpdateOn()) updates.check(true)
+    return updates.onStatus((s) => {
+      if (s.state === 'ready') setToast(`Version ${s.version} is downloaded and will install when you close the app.`)
+    })
   }, [ready])
 
   useEffect(() => {
@@ -93,7 +104,7 @@ function App() {
         </motion.button>
       </header>
 
-      <FilterBar value={filters} onChange={setFilters} />
+      {view !== 'Settings' && <FilterBar value={filters} onChange={setFilters} />}
 
       <AnimatePresence mode="wait">
         <motion.section
@@ -103,7 +114,7 @@ function App() {
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.15 }}
         >
-          {view === 'Table' ? <AppTable filters={filters} onEdit={setEditing} /> : <Sankey filters={filters} />}
+          {view === 'Table' ? <AppTable filters={filters} onEdit={setEditing} /> : view === 'Graph' ? <Sankey filters={filters} /> : <Settings />}
         </motion.section>
       </AnimatePresence>
 

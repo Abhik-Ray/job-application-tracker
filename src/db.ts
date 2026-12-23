@@ -15,6 +15,7 @@ export interface Application {
   status: Status
   dateApplied: string // yyyy-mm-dd, straight from <input type="date">
   url?: string
+  notes?: string
 }
 
 export const db = new Dexie('job-tracker') as Dexie & { apps: EntityTable<Application, 'id'> }

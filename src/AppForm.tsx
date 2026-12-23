@@ -9,6 +9,7 @@ export function AppForm({ initial, onClose }: { initial?: Application; onClose: 
   const [company, setCompany] = useState(initial?.company ?? '')
   const [title, setTitle] = useState(initial?.title ?? '')
   const [url, setUrl] = useState(initial?.url ?? '')
+  const [notes, setNotes] = useState(initial?.notes ?? '')
   const [jobTypes, setJobTypes] = useState(initial?.jobTypes ?? [])
   const [locations, setLocations] = useState(initial?.locations ?? [])
   const [locInput, setLocInput] = useState('')
@@ -43,6 +44,7 @@ export function AppForm({ initial, onClose }: { initial?: Application; onClose: 
       status,
       dateApplied,
       url: url.trim() || undefined,
+      notes: notes.trim() || undefined,
     }
     if (initial) await db.apps.update(initial.id, data)
     else await db.apps.add(data)
@@ -134,6 +136,11 @@ export function AppForm({ initial, onClose }: { initial?: Application; onClose: 
             <input type="date" required value={dateApplied} onChange={(e) => setDateApplied(e.target.value)} />
           </label>
         </div>
+
+        <label>
+          Notes (optional)
+          <textarea rows={4} value={notes} placeholder="Contacts, interview prep, follow-ups…" onChange={(e) => setNotes(e.target.value)} />
+        </label>
 
         <div className="actions">
           <button type="button" onClick={onClose}>

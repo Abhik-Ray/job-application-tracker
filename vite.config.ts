@@ -9,6 +9,8 @@ export default defineConfig({
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
+    // electron-updater is a devDependency on purpose: production builds then bundle it into main.js,
+    // so the installer needs no node_modules.
     electron({ main: { entry: 'electron/main.ts' }, preload: { input: 'electron/preload.ts' } }),
   ],
 })

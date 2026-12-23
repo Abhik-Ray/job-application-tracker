@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, STATUSES, type Application, type Status } from './db.ts'
@@ -6,6 +7,7 @@ import { matches, type Filters } from './filters.ts'
 const statusClass = (s: string) => 'status-' + s.toLowerCase().replace(' ', '-')
 
 export function AppTable({ filters, onEdit }: { filters: Filters; onEdit: (a: Application) => void }) {
+  const [openNotes, setOpenNotes] = useState<number[]>([])
   const all = useLiveQuery(() => db.apps.orderBy('dateApplied').reverse().toArray())
 
   if (!all) return null
@@ -28,7 +30,7 @@ export function AppTable({ filters, onEdit }: { filters: Filters; onEdit: (a: Ap
       </thead>
       <tbody>
         <AnimatePresence initial={false}>
-          {apps.map((a) => (
+          {apps.flatMap((a) => [
             <motion.tr
               key={a.id}
               layout
@@ -46,7 +48,18 @@ export function AppTable({ filters, onEdit }: { filters: Filters; onEdit: (a: Ap
                   a.company
                 )}
               </td>
-              <td>{a.title}</td>
+              <td>
+                {a.title}
+                {a.notes && (
+                  <button
+                    className="notes-toggle"
+                    aria-expanded={openNotes.includes(a.id)}
+                    onClick={() => setOpenNotes((o) => (o.includes(a.id) ? o.filter((x) => x !== a.id) : [...o, a.id]))}
+                  >
+                    Notes {openNotes.includes(a.id) ? '▴' : '▾'}
+                  </button>
+                )}
+              </td>
               <td>
                 <div className="chips">{a.jobTypes.map((t) => (
                   <span key={t} className="chip">{t}</span>
@@ -81,8 +94,13 @@ export function AppTable({ filters, onEdit }: { filters: Filters; onEdit: (a: Ap
                 </button>
                 </div>
               </td>
-            </motion.tr>
-          ))}
+            </motion.tr>,
+            a.notes && openNotes.includes(a.id) && (
+              <motion.tr key={`${a.id}-notes`} className="notes-row" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <td colSpan={7}>{a.notes}</td>
+              </motion.tr>
+            ),
+          ])}
         </AnimatePresence>
       </tbody>
     </table>

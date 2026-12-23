@@ -85,3 +85,31 @@ td a:hover { text-decoration: underline; }
 .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .filter-group > span { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
 .filter-bar .clear { margin-left: auto; border: none; background: none; color: var(--accent); }
+
+.modal { max-height: 92vh; overflow-y: auto; }
+.modal textarea {
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--bg); color: var(--text);
+  font: inherit; resize: vertical;
+}
+.modal textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.notes-toggle { margin-left: 8px; padding: 1px 8px; font-size: 0.75rem; border-radius: 999px; }
+.notes-row td { white-space: pre-wrap; color: var(--muted); background: var(--bg); padding-left: 24px; }
+
+.settings { display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.muted { color: var(--muted); }
+.update-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.progress { height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+.progress div { height: 100%; background: var(--accent); }
+.switch { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); cursor: pointer; }
+.switch input { accent-color: var(--accent); width: 16px; height: 16px; }
+.changelog h3 { margin: 12px 0 4px; font-size: 0.95rem; }
+.changelog ul { margin: 0; padding-left: 20px; color: var(--muted); }
+.changelog.upcoming p { white-space: pre-line; color: var(--muted); margin: 0; }
+.changelog.upcoming { border-left: 3px solid var(--accent); padding-left: 12px; }
+.about-head { display: flex; align-items: center; gap: 12px; }
+.about dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0; }
+.about dt { color: var(--muted); }
+.about dd { margin: 0; overflow-wrap: anywhere; }
+.about a { color: var(--accent); }

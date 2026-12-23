@@ -1,6 +1,7 @@
 import { app, BrowserWindow, shell } from 'electron'
 import path from 'node:path'
 import './dataFile.ts'
+import './updater.ts'
 
 function createWindow() {
   // public/ is copied into dist/ on build
